@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La Luz: una historia de la física</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap');
+
+  :root{
+    --bg: #ffffff;
+    --bg-soft: #f7f7f9;
+    --ink: #14161f;
+    --ink-dim: #6b6f80;
+    --brass: #a9790c;
+    --line: rgba(20,22,31,0.14);
+    --v: #7c3aed;
+    --b: #2563eb;
+    --g: #059669;
+    --y: #d97706;
+    --r: #dc2626;
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+
+  html{scroll-behavior:smooth;}
+
+  body{
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    overflow-x:hidden;
+  }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;
+    min-height:92vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:6vh 6vw;
+    overflow:hidden;
+  }
+
+  .hero-eyebrow{
+    font-family:'Space Mono', monospace;
+    letter-spacing:0.35em;
+    text-transform:uppercase;
+    font-size:0.72rem;
+    color:var(--brass);
+    margin-bottom:1.6rem;
+  }
+
+  .hero h1{
+    font-family:'Spectral', serif;
+    font-weight:600;
+    font-size:clamp(2.6rem, 7vw, 5.4rem);
+    line-height:1.02;
+    letter-spacing:-0.01em;
+  }
+
+  .hero h1 em{
+    font-style:italic;
+    font-weight:400;
+    background:linear-gradient(90deg, var(--v), var(--b), var(--g), var(--y), var(--r));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+
+  .hero p{
+    max-width:38rem;
+    margin-top:1.6rem;
+    color:var(--ink-dim);
+    font-size:1.02rem;
+    line-height:1.65;
+  }
+
+  .prism-hero{ margin-top:3rem; width:min(560px, 80vw); height:auto; }
+  .prism-hero .ray{
+    stroke-dasharray: 300;
+    stroke-dashoffset: 300;
+    animation: drawRay 1.3s ease forwards;
+  }
+  .prism-hero .ray.split{ animation-delay: 0.85s; }
+  @keyframes drawRay{ to{ stroke-dashoffset:0; } }
+
+  .scroll-cue{
+    position:absolute;
+    bottom:3.2rem;
+    font-family:'Space Mono', monospace;
+    font-size:0.7rem;
+    letter-spacing:0.25em;
+    text-transform:uppercase;
+    color:var(--ink-dim);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:0.6rem;
+  }
+  .scroll-cue .stick{
+    width:1px; height:34px;
+    background:linear-gradient(var(--brass), transparent);
+    animation:pulseDown 1.8s ease-in-out infinite;
+  }
+  @keyframes pulseDown{
+    0%,100%{opacity:0.25; transform:translateY(0);}
+    50%{opacity:1; transform:translateY(6px);}
+  }
+
+  /* ---------- TIMELINE STRUCTURE (linea a la izquierda) ---------- */
+  .timeline-wrap{
+    position:relative;
+    max-width:820px;
+    margin:0 auto;
+    padding: 4rem 1.4rem 10rem 3rem;
+  }
+
+  .spine-track, .spine-fill{
+    position:absolute;
+    left:22px;
+    top:0;
+    width:4px;
+    z-index:0;
+  }
+  .spine-track{
+    height:100%;
+    background: var(--line);
+  }
+  .spine-fill{
+    height:100%;
+    background: linear-gradient(180deg, #14161f 0%, #14161f 38%, var(--v) 40%, var(--b) 52%, var(--g) 64%, var(--y) 78%, var(--r) 100%);
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path 0.12s linear;
+    box-shadow: 0 0 10px 1px rgba(124,58,237,0.25);
+  }
+
+  .era-label{
+    font-family:'Space Mono', monospace;
+    font-size:0.68rem;
+    letter-spacing:0.3em;
+    text-transform:uppercase;
+    color:var(--brass);
+    margin: 5.5rem 0 -1.4rem 3.6rem;
+    opacity:0.9;
+  }
+  .era-label:first-of-type{ margin-top:0; }
+
+  .entry{
+    position:relative;
+    display:grid;
+    grid-template-columns: 44px 1fr;
+    align-items:start;
+    padding: 2rem 0;
+    opacity:0;
+    transform:translateX(-32px);
+    transition: opacity 0.75s ease, transform 0.75s ease;
+  }
+  .entry.visible{ opacity:1; transform:translateX(0); }
+
+  .entry .card{
+    grid-column:2;
+    background: var(--bg-soft);
+    border:1px solid var(--line);
+    border-radius:2px;
+    padding:1.5rem 1.7rem;
+    text-align:left;
+    transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+  }
+  .entry .card:hover{
+    transform: translateX(6px);
+    border-color: var(--brass);
+    box-shadow: 0 6px 24px rgba(20,22,31,0.08);
+  }
+
+  .entry .node-col{ grid-column:1; display:flex; justify-content:center; padding-top:0.5rem;}
+
+  .node{
+    width:14px; height:14px;
+    border-radius:50%;
+    background:var(--bg);
+    border:2px solid var(--brass);
+    z-index:2;
+    position:relative;
+  }
+  .entry.pivot .node{
+    width:20px; height:20px;
+    background: conic-gradient(from 0deg, var(--v), var(--b), var(--g), var(--y), var(--r), var(--v));
+    border:none;
+    animation: pulseGlow 2.4s ease-in-out infinite;
+  }
+  @keyframes pulseGlow{
+    0%,100%{ box-shadow:0 0 10px 2px rgba(124,58,237,0.25); }
+    50%{ box-shadow:0 0 22px 6px rgba(124,58,237,0.45); }
+  }
+
+  .year{
+    font-family:'Space Mono', monospace;
+    font-size:0.78rem;
+    letter-spacing:0.08em;
+    color:var(--brass);
+    display:block;
+    margin-bottom:0.5rem;
+  }
+
+  .entry h3{
+    font-family:'Spectral', serif;
+    font-weight:600;
+    font-size:1.28rem;
+    line-height:1.25;
+    margin-bottom:0.65rem;
+  }
+
+  .entry p{
+    color:var(--ink-dim);
+    font-size:0.92rem;
+    line-height:1.6;
+  }
+
+  .tag{
+    display:inline-block;
+    margin-top:0.9rem;
+    font-family:'Space Mono', monospace;
+    font-size:0.65rem;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    padding:0.28rem 0.6rem;
+    border:1px solid var(--line);
+    border-radius:100px;
+    color:var(--ink-dim);
+  }
+
+  @media (max-width: 560px){
+    .timeline-wrap{ padding-left:1.6rem; }
+    .spine-svg{ left:10px; }
+    .era-label{ margin-left:2rem; }
+    .entry{ grid-template-columns: 24px 1fr; }
+    .entry .card{ padding:1.2rem 1.3rem; }
+  }
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    text-align:center;
+    padding: 4rem 1.5rem 5rem;
+    color:var(--ink-dim);
+    font-family:'Space Mono', monospace;
+    font-size:0.72rem;
+    letter-spacing:0.06em;
+    border-top:1px solid var(--line);
+  }
+  footer span{ color:var(--brass); }
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <div class="hero-eyebrow">Historia de la física · Óptica</div>
+  <h1>Qué es la <em>luz</em></h1>
+  <p>Veinticinco siglos de una misma pregunta: rayo, onda, partícula, campo, cuanto. Un recorrido por los experimentos y las mentes que fueron redefiniendo qué es la luz, hasta que dejó de tener una sola respuesta.</p>
+
+  <svg class="prism-hero" viewBox="0 0 560 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <line class="ray" x1="0" y1="80" x2="250" y2="80" stroke="#14161f" stroke-width="2" opacity="0.85"/>
+    <polygon points="250,40 320,80 250,120" fill="none" stroke="#a9790c" stroke-width="1.5"/>
+    <line class="ray split" x1="300" y1="80" x2="540" y2="35" stroke="#7c3aed" stroke-width="2"/>
+    <line class="ray split" x1="300" y1="80" x2="540" y2="55" stroke="#2563eb" stroke-width="2"/>
+    <line class="ray split" x1="300" y1="80" x2="540" y2="75" stroke="#059669" stroke-width="2"/>
+    <line class="ray split" x1="300" y1="80" x2="540" y2="95" stroke="#d97706" stroke-width="2"/>
+    <line class="ray split" x1="300" y1="80" x2="540" y2="115" stroke="#dc2626" stroke-width="2"/>
+  </svg>
+
+  <div class="scroll-cue">
+    <span>desplázate</span>
+    <div class="stick"></div>
+  </div>
+</section>
+
+<div class="timeline-wrap">
+  <div class="spine-track"></div>
+  <div class="spine-fill" id="spineFill"></div>
+
+  <div class="era-label">Óptica geométrica y visión</div>
+
+  <div class="entry">
+    <div class="node-col"><div class="node"></div></div>
+    <div class="card">
+      <span class="year">c. 450 a.C.</span>
+      <h3>Los atomistas y Empédocles</h3>
+      <p>Las primeras teorías griegas sobre la visión debaten si el ojo emite un fuego visual o si los objetos envían "efluvios" hacia el ojo. Es la primera vez que la luz se piensa como algo físico y no solo como metáfora.</p>
+      <span class="tag">Antigüedad</span>
+    </div>
+  </div>
+
+  <div class="entry">
+    <div class="node-col"><div class="node"></div></div>
+    <div class="card">
+      <span class="year">c. 300 a.C.</span>
+      <h3>Euclides y la óptica geométrica</h3>
+      <p>En su tratado <em>Óptica</em>, Euclides formaliza que la luz viaja en línea recta y establece las primeras leyes geométricas de la reflexión, sentando las bases matemáticas del estudio de la visión.</p>
+      <span class="tag">Antigüedad</span>
+    </div>
+  </div>
+
+  <div class="entry">
+    <div class="node-col"><div class="node"></div></div>
+    <div class="card">
+      <span class="year">1021</span>
+      <h3>Ibn al-Haytham (Alhazen)</h3>
+      <p>Su <em>Libro de la óptica</em> rompe con la idea del fuego visual: la luz viaja desde los objetos hasta el ojo en línea recta. Describe la cámara oscura y sienta el método experimental que la óptica seguirá durante siglos.</p>
+      <span class="tag">Edad Media</span>
+    </div>
+  </div>
+
+  <div class="era-label">La revolución científica</div>
+
+  <div class="entry">
+    <div class="node-col"><div class="node"></div></div>
+    <div class="card">
+      <span class="year">1621</span>
+      <h3>Willebrord Snell</h3>
+      <p>Formula la ley de la refracción que describe cómo se dobla la luz al pasar entre medios distintos, herramienta clave para el diseño de lentes y telescopios de la época.</p>
+      <span class="tag">Óptica geométrica</span>
+    </div>
+  </div>
+
+  <div class="entry">
+    <div class="node-col"><div class="node"></div></div>
+    <div class="card">
+      <span class="year">1665</span>
+      <h3>Francesco Grimaldi</h3>
+      <p>Observa que la luz se curva ligeramente al pasar cerca del borde de un obstáculo, un fenómeno que llama "difracción". Es la primera pista experimental de que la luz podría comportarse como una onda.</p>
+      <span class="tag">Difracción</span>
+    </div>
+  </div>
+
+  <div class="entry pivot">
+    <div class="node-col"><div class="node"></div></div>
+    <div class="card">
+      <span class="year">1666</span>
+      <h3>Isaac Newton descompone la luz</h3>
+      <p>Con un prisma, Newton demuestra que la luz blanca está compuesta por todos los colores del espectro y que un segundo prisma puede recombinarlos. Defiende una teoría corpuscular: la luz como flujo de partículas. Desde aquí, la historia se bifurca en dos.</p>
+      <span class="tag">Punto de inflexión</span>
+    </div>
+  </div>
+
+  <div class="entry">
+    <div class="node-col"><div class="node"></div></div>
+    <div class="card">
+      <span class="year">1678</span>
+      <h3>Christiaan Huygens</h3>
+      <p>Propone que la luz se propaga como ondas en un medio invisible, el "éter", y formula un principio para construir frentes de onda que explica reflexión y refracción sin partículas.</p>
+      <span class="tag">Teoría ondulatoria</span>
+    </div>
+  </div>
+
+  <div class="era-label">El triunfo de la onda</div>
+
+  <div class="entry">
+    <div class="node-col"><div class="node"></div></div>
+    <div class="card">
+      <span class="year">1801</span>
+      <h3>Thomas Young y la doble rendija</h3>
+      <p>Al hacer pasar luz por dos rendijas, observa un patrón de franjas de interferencia: exactamente lo que se espera de una onda, no de partículas. Durante un siglo, esto parece zanjar el debate a favor de Huygens.</p>
+      <span class="tag">Interferencia</span>
+    </div>
+  </div>
+
+  <div class="entry">
+    <div class="node-col"><div class="node"></div></div>
+    <div class="card">
+      <span class="year">1845–1865</span>
+      <h3>Faraday y Maxwell</h3>
+      <p>Faraday descubre que un campo magnético puede rotar la polarización de la luz, sugiriendo un vínculo con el electromagnetismo. Maxwell lo confirma matemáticamente: la luz es una onda electromagnética que se propaga a una velocidad calculable a partir de constantes eléctricas y magnéticas.</p>
+      <span class="tag">Electromagnetismo</span>
+    </div>
+  </div>
+
+  <div class="entry">
+    <div class="node-col"><div class="node"></div></div>
+    <div class="card">
+      <span class="year">1887</span>
+      <h3>Michelson y Morley</h3>
+      <p>Su experimento busca detectar el "éter" por el que se suponía que viajaba la luz. El resultado, un rotundo nulo, deja sin sustento al medio luminífero y prepara el terreno para una revisión radical del espacio y el tiempo.</p>
+      <span class="tag">Experimento crucial</span>
+    </div>
+  </div>
+
+  <div class="era-label">La era cuántica</div>
+
+  <div class="entry">
+    <div class="node-col"><div class="node"></div></div>
+    <div class="card">
+      <span class="year">1900</span>
+      <h3>Max Planck y el cuanto</h3>
+      <p>Para explicar la radiación del cuerpo negro, propone que la energía se emite en paquetes discretos, "cuantos", en vez de un flujo continuo. Lo hace como recurso matemático, sin sospechar que abrirá una nueva física.</p>
+      <span class="tag">Nace la cuántica</span>
+    </div>
+  </div>
+
+  <div class="entry pivot">
+    <div class="node-col"><div class="node"></div></div>
+    <div class="card">
+      <span class="year">1905</span>
+      <h3>Einstein y el efecto fotoeléctrico</h3>
+      <p>Explica que la luz golpea la materia en paquetes de energía, los fotones, no como onda continua. Este trabajo, no la relatividad, es el que le da el Nobel: la luz vuelve a comportarse como partícula.</p>
+      <span class="tag">Punto de inflexión</span>
+    </div>
+  </div>
+
+  <div class="entry">
+    <div class="node-col"><div class="node"></div></div>
+    <div class="card">
+      <span class="year">1923</span>
+      <h3>Arthur Compton</h3>
+      <p>Al dispersar rayos X contra electrones, mide un cambio de longitud de onda que solo se explica si el fotón choca como una partícula con momento propio. La naturaleza corpuscular de la luz queda confirmada experimentalmente.</p>
+      <span class="tag">Efecto Compton</span>
+    </div>
+  </div>
+
+  <div class="entry">
+    <div class="node-col"><div class="node"></div></div>
+    <div class="card">
+      <span class="year">1924</span>
+      <h3>Louis de Broglie</h3>
+      <p>Propone que no solo la luz, sino toda la materia, tiene una naturaleza dual de onda y partícula. La pregunta deja de ser "¿onda o partícula?" y se convierte en "¿por qué no ambas, según cómo se mida?"</p>
+      <span class="tag">Dualidad onda-partícula</span>
+    </div>
+  </div>
+
+  <div class="entry">
+    <div class="node-col"><div class="node"></div></div>
+    <div class="card">
+      <span class="year">1927</span>
+      <h3>La electrodinámica cuántica en ciernes</h3>
+      <p>Los experimentos de Davisson y Germer confirman la difracción de electrones, y en las siguientes décadas Dirac, Feynman y otros formalizan la electrodinámica cuántica: la teoría que hoy describe con más precisión la interacción entre luz y materia.</p>
+      <span class="tag">Formalización</span>
+    </div>
+  </div>
+
+  <div class="era-label">Luz aplicada</div>
+
+  <div class="entry">
+    <div class="node-col"><div class="node"></div></div>
+    <div class="card">
+      <span class="year">1960</span>
+      <h3>Theodore Maiman y el láser</h3>
+      <p>Construye el primer láser funcional, una fuente de luz coherente y amplificada. La comprensión cuántica de la luz deja de ser solo teoría: se convierte en una herramienta que transformará la medicina, las telecomunicaciones y la industria.</p>
+      <span class="tag">Tecnología</span>
+    </div>
+  </div>
+
+  <div class="entry">
+    <div class="node-col"><div class="node"></div></div>
+    <div class="card">
+      <span class="year">Hoy</span>
+      <h3>Fotónica cuántica</h3>
+      <p>Fotones individuales se usan hoy para transmitir información de forma segura, para construir computadoras cuánticas y para poner a prueba, una y otra vez, los límites más extraños de la mecánica cuántica. La pregunta que abrió Empédocles sigue abierta.</p>
+      <span class="tag">Actualidad</span>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  Línea de tiempo · Historia de la luz en la física &nbsp;—&nbsp; <span>de la geometría griega al fotón</span>
+</footer>
+
+<script>
+  const entries = document.querySelectorAll('.entry');
+  entries.forEach((e, i) => {
+    e.style.transitionDelay = (i % 3) * 90 + 'ms';
+  });
+
+  const observer = new IntersectionObserver((items) => {
+    items.forEach(item => {
+      if(item.isIntersecting){
+        item.target.classList.add('visible');
+        observer.unobserve(item.target);
+      }
+    });
+  }, { threshold: 0.18 });
+  entries.forEach(e => observer.observe(e));
+
+  // La luz avanza por la línea a medida que se hace scroll sobre la línea de tiempo
+  const wrap = document.querySelector('.timeline-wrap');
+  const fill = document.getElementById('spineFill');
+  let ticking = false;
+
+  function updateSpine(){
+    const rect = wrap.getBoundingClientRect();
+    const viewportH = window.innerHeight;
+    const total = rect.height;
+    const scrolled = Math.min(Math.max(viewportH * 0.6 - rect.top, 0), total);
+    const pct = total > 0 ? (scrolled / total) * 100 : 0;
+    fill.style.clipPath = `inset(0 0 ${100 - pct}% 0)`;
+    ticking = false;
+  }
+
+  window.addEventListener('scroll', () => {
+    if(!ticking){
+      requestAnimationFrame(updateSpine);
+      ticking = true;
+    }
+  }, { passive:true });
+  window.addEventListener('resize', updateSpine);
+  updateSpine();
+</script>
+
+</body>
+</html>
